@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -9,13 +9,48 @@ import {
   Share2,
   MessageSquare } from
 'lucide-react';
-import { Post } from '../lib/mockData';
+import { api, type Post } from '../lib/api';
+import { notify } from '../lib/toast';
 interface PostDetailModalProps {
   post: Post | null;
   onClose: () => void;
 }
 export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
+  const [fullPost, setFullPost] = useState<Post | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!post) {
+      setFullPost(null);
+      setError(null);
+      setLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+    setFullPost(null);
+    setError(null);
+    setLoading(true);
+    api.getPost(post.id).then((p) => {
+      if (cancelled) return;
+      setFullPost(p);
+      setLoading(false);
+    }).catch((e) => {
+      if (cancelled) return;
+      const msg = e instanceof Error ? e.message : 'Failed to load post';
+      setError(msg);
+      notify.error('Failed to load post', msg);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [post]);
+
   if (!post) return null;
+  const p = fullPost ?? post;
   const sentimentColors = {
     positive:
     'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
@@ -58,29 +93,37 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
           </div>
 
           <div className="p-5 overflow-y-auto">
+            {loading && (
+              <div className="mb-4 animate-pulse h-10 rounded bg-slate-200 dark:bg-slate-800" />
+            )}
+            {error && (
+              <div className="mb-4 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40">
+                <p className="text-xs text-slate-600 dark:text-slate-300">{error}</p>
+              </div>
+            )}
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {post.authorName}
+                  {p.authorName}
                 </h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {post.handle} • {post.platform}
+                  {p.handle} • {p.platform}
                 </p>
               </div>
               <div
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold capitalize flex items-center gap-1.5 ${sentimentColors[post.sentiment]}`}>
+                className={`px-2.5 py-1 rounded-full border text-xs font-semibold capitalize flex items-center gap-1.5 ${sentimentColors[p.sentiment]}`}>
                 
                 <div className="w-1.5 h-1.5 rounded-full bg-current" />
-                {post.sentiment}
+                {p.sentiment}
               </div>
             </div>
 
             <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-4 mb-6 border border-slate-100 dark:border-slate-800">
               <p className="text-slate-800 dark:text-slate-200 text-base leading-relaxed whitespace-pre-wrap">
-                {post.text}
+                {p.text}
               </p>
               <p className="text-xs text-slate-400 mt-3">
-                {new Date(post.timestamp).toLocaleString()}
+                {new Date(p.timestamp).toLocaleString()}
               </p>
             </div>
 
@@ -88,7 +131,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
               <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
                 <Heart className="w-4 h-4 text-slate-400 mb-1" />
                 <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                  {post.likes.toLocaleString()}
+                  {p.likes.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                   Likes
@@ -97,7 +140,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
               <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
                 <Share2 className="w-4 h-4 text-slate-400 mb-1" />
                 <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                  {post.shares.toLocaleString()}
+                  {p.shares.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                   Shares
@@ -106,7 +149,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
               <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
                 <MessageSquare className="w-4 h-4 text-slate-400 mb-1" />
                 <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                  {post.comments.toLocaleString()}
+                  {p.comments.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-slate-500 uppercase tracking-wider">
                   Comments

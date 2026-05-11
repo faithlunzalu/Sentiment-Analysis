@@ -1,6 +1,5 @@
-import React from 'react';
 import { Users, Heart, Share2, MessageSquare } from 'lucide-react';
-import { Post } from '../lib/mockData';
+import { type Post } from '../lib/api';
 interface InfluentialUsersProps {
   posts: Post[];
 }

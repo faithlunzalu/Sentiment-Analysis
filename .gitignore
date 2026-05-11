@@ -1,4 +1,3 @@
-# Logs
 logs
 *.log
 npm-debug.log*
@@ -11,9 +10,19 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+.eslintcache
+.stylelintcache
+.parcel-cache
+.turbo
+.vercel
+.netlify
+.vite
+coverage
 
-# Editor directories and files
-.vscode/*
+.cursor/
+.vscode/
 !.vscode/extensions.json
 .idea
 .DS_Store

@@ -1,5 +1,4 @@
-import React from 'react';
-import { Search, Filter, Clock } from 'lucide-react';
+import { Search, Filter } from 'lucide-react';
 interface FilterBarProps {
   search: string;
   setSearch: (val: string) => void;
